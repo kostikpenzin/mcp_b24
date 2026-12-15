@@ -23,6 +23,8 @@ export interface ActionMapping {
   restMethod: string;
   httpVerb?: HttpMethod;
   pathParams?: string[];
+  /** REST parameter names for required inputs that use different MCP names. */
+  pathParamAliases?: Record<string, string>;
   queryParams?: string[];
   bodyParam?: string;
   bodyWrapper?: string;
@@ -168,7 +170,7 @@ function buildRequestParams(
     const merged: Record<string, unknown> = { ...payload };
     if (mapping.pathParams) {
       for (const p of mapping.pathParams) {
-        if (args[p] !== undefined && args[p] !== null) merged[p] = args[p];
+        if (args[p] !== undefined && args[p] !== null) merged[mapping.pathParamAliases?.[p] ?? p] = args[p];
       }
     }
     return merged;
@@ -187,7 +189,7 @@ function buildRequestParams(
   const params: Record<string, unknown> = {};
   if (mapping.pathParams) {
     for (const p of mapping.pathParams) {
-      if (args[p] !== undefined && args[p] !== null) params[p] = args[p];
+      if (args[p] !== undefined && args[p] !== null) params[mapping.pathParamAliases?.[p] ?? p] = args[p];
     }
   }
   if (mapping.queryParams) {

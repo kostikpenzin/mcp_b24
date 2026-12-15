@@ -34,7 +34,7 @@ export function createImTool(client: Bitrix24ApiClient): ToolDefinition {
       message_share: { restMethod: "im.message.share", httpVerb: "POST", rawBody: true },
       message_command: { restMethod: "im.message.command", httpVerb: "POST", rawBody: true },
       dialog_get: { restMethod: "im.dialog.get", httpVerb: "POST", pathParams: ["DIALOG_ID"] },
-      dialog_messages_list: { restMethod: "im.dialog.messages.list", httpVerb: "GET", queryParams: ["DIALOG_ID", "LIMIT", "LAST_ID"] },
+      dialog_messages_list: { restMethod: "im.dialog.messages.get", httpVerb: "POST", pathParams: ["DIALOG_ID"], queryParams: ["LIMIT", "LAST_ID"] },
       dialog_messages_search: { restMethod: "im.dialog.messages.search", httpVerb: "GET", queryParams: ["DIALOG_ID", "SEARCH", "LIMIT"] },
       dialog_read: { restMethod: "im.dialog.read", httpVerb: "POST", pathParams: ["DIALOG_ID"] },
       dialog_unread: { restMethod: "im.dialog.unread", httpVerb: "POST", pathParams: ["DIALOG_ID"] },

@@ -54,6 +54,37 @@ describe("getAllTools — registry & routing", () => {
 
   const find = (name: string) => tools.find((t) => t.name === name)!;
 
+  it.each([
+    {
+      name: "bx24_im",
+      action: "dialog_messages_list",
+      args: { DIALOG_ID: "chat42", LIMIT: 20, LAST_ID: "100" },
+      restMethod: "im.dialog.messages.get",
+      body: { DIALOG_ID: "chat42", LIMIT: 20, LAST_ID: "100" },
+      response: { result: { messages: [{ id: 99 }] } },
+    },
+    {
+      name: "bx24_tasks",
+      action: "comment_list",
+      args: { taskId: "42" },
+      restMethod: "task.commentitem.getlist",
+      body: { TASKID: "42" },
+      response: { result: [{ ID: "99" }] },
+    },
+  ])("posts $name action=$action to $restMethod", async ({ name, action, args, restMethod, body, response }) => {
+    fetchMock.mockResolvedValueOnce(jsonResponse(response));
+
+    const result = await find(name).handler({ action, ...args });
+
+    expect(fetchMock).toHaveBeenCalledOnce();
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe(`https://portal.bitrix24.ru/rest/1/secret/${restMethod}.json`);
+    expect(init.method).toBe("POST");
+    expect(JSON.parse(init.body as string)).toEqual(body);
+    expect(result.isError).toBeFalsy();
+    expect(JSON.parse(result.content[0].text)).toEqual(response);
+  });
+
   const cases: { name: string; action: string; args: Record<string, unknown>; expectMethod: string; expectBody?: unknown }[] = [
     { name: "bx24_crm_leads", action: "update", args: { id: "1", fields: { TITLE: "n" } }, expectMethod: "crm.lead.update", expectBody: { id: "1", fields: { TITLE: "n" } } },
     { name: "bx24_crm_deals", action: "setProductRows", args: { id: "1", rows: [{ PRODUCT_ID: "2" }] }, expectMethod: "crm.deal.productrows.set", expectBody: { id: "1", rows: [{ PRODUCT_ID: "2" }] } },
